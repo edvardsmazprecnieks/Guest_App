@@ -1,0 +1,10 @@
+services:
+  guest-app:
+    networks:
+      - default
+      - tunnel
+
+networks:
+  tunnel:
+    external: true
+    name: ${TUNNEL_NETWORK:-cloudflare}

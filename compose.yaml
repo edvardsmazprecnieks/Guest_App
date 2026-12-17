@@ -1,0 +1,54 @@
+name: guest-app
+
+x-app-image: &app-image "ghcr.io/edvardsmazprecnieks/guest-app:${APP_VERSION:-v0.1.0}"
+x-database-url: &database-url "postgresql://guest_app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/guest_app"
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guest_app
+      POSTGRES_USER: guest_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  db-push:
+    image: *app-image
+    restart: "no"
+    environment:
+      DATABASE_URL: *database-url
+    command: ["./node_modules/.bin/drizzle-kit", "push", "--config=drizzle.config.ts"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  guest-app:
+    image: *app-image
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      NODE_ENV: production
+      DATABASE_URL: *database-url
+      HA_URL: ${HA_URL:?Set HA_URL}
+      HA_TOKEN: ${HA_TOKEN:?Set HA_TOKEN}
+      OTP_SECRET: ${OTP_SECRET:?Set OTP_SECRET}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:?Set SMTP_PORT}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN}
+      PROPERTY_TIME_ZONE: ${PROPERTY_TIME_ZONE:-Europe/Berlin}
+    depends_on:
+      db-push:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:

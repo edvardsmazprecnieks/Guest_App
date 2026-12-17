@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!Guest_App_Frontend/
+!Guest_App_Frontend/**
+!Guest_App_Backend/
+!Guest_App_Backend/**
+**/.git
+**/node_modules
+**/dist
+**/.env*
+**/backend.env

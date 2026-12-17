@@ -1,0 +1,10 @@
+services:
+  guest-app:
+    image: guest-app:local
+    pull_policy: never
+    build:
+      context: .
+
+  db-push:
+    image: guest-app:local
+    pull_policy: never

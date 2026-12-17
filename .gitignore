@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+backend.env
+/Guest_App_Frontend/
+/Guest_App_Backend/
+
+.idea/
